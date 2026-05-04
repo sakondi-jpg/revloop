@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Revloop — Convert OBL referrals into paid procedures</title>
+<meta name="description" content="AI-native referral lifecycle management for office-based labs. We handle every patient end-to-end from referral intake through credentialing, scheduling, and closed-loop reporting." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    /* Palette — teal + healthcare */
+    --teal-900: #053b3b;
+    --teal-800: #0a4f4f;
+    --teal-700: #0d6e6e;
+    --teal-600: #0f8a8a;
+    --teal-500: #14a3a3;
+    --teal-400: #2dd4bf;
+    --teal-300: #5eead4;
+    --teal-100: #ccfbf1;
+    --mint-50:  #ecfaf6;
+    --cream:    #fbfaf6;
+    --paper:    #f6f4ed;
+    --ink:      #07201f;
+    --ink-muted:#46615f;
+    --rule:     #d8e6e2;
+    --warm:     #e3654b;   /* one warm accent for CTAs */
+    --warm-soft:#f4d7cd;
+
+    --font-display: "Poppins", "Calibri", "Segoe UI", sans-serif;
+    --font-body: "Calibri", "Carlito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    --max-w: 1180px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--cream);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  img, svg { display: block; max-width: 100%; }
+
+  .container {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(251, 250, 246, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    max-width: var(--max-w);
+    margin: 0 auto;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+  .nav-links a:hover { color: var(--teal-700); }
+  .nav-links .btn-demo { color: var(--cream); }
+
+  @media (max-width: 720px) {
+    .nav-links a:not(.btn-demo) { display: none; }
+  }
+
+  /* ---------- BUTTONS ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: -0.005em;
+    transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--teal-800);
+    color: var(--cream);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 1px 2px rgba(7,32,31,0.15);
+  }
+  .btn-primary:hover {
+    background: var(--teal-900);
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+  .btn-secondary:hover {
+    border-color: var(--teal-700);
+    color: var(--teal-800);
+  }
+  .btn-demo svg { transition: transform 0.2s ease; }
+  .btn-demo:hover svg { transform: translateX(2px); }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    padding: 90px 0 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -200px;
+    right: -150px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, var(--teal-100) 0%, transparent 70%);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 880px;
+  }
+  .pre-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal-700);
+    padding: 6px 14px;
+    background: var(--mint-50);
+    border: 1px solid var(--teal-100);
+    border-radius: 999px;
+    margin-bottom: 28px;
+  }
+  .pre-head .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--teal-500);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--teal-700);
+    font-weight: 400;
+  }
+  .hero-sub {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 620px;
+    margin-bottom: 40px;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .hero-meta {
+    margin-top: 60px;
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding-top: 30px;
+    border-top: 1px solid var(--rule);
+  }
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hero-meta-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+  .hero-meta-val {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section {
+    padding: 100px 0;
+    position: relative;
+  }
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal-700);
+    margin-bottom: 18px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(32px, 4.5vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    max-width: 760px;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--teal-700);
+    font-weight: 400;
+  }
+  .section-lead {
+    font-size: 18px;
+    color: var(--ink-muted);
+    max-width: 640px;
+    margin-bottom: 56px;
+  }
+
+  /* ---------- PROBLEM ---------- */
+  .problem {
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 860px) {
+    .problem-grid { grid-template-columns: 1fr; }
+  }
+  .problem-card {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .problem-card:hover {
+    border-color: var(--teal-300);
+    transform: translateY(-2px);
+  }
+  .problem-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--teal-700);
+  }
+  .problem-stat {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 6px 0;
+  }
+  .problem-stat em {
+    font-style: italic;
+    color: var(--teal-700);
+    font-weight: 400;
+  }
+  .problem-card h3 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .problem-card p {
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
+
+  /* ---------- LOOP / HOW IT WORKS ---------- */
+  .loop-stages {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 50px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (max-width: 860px) {
+    .loop-stages { grid-template-columns: 1fr; }
+    .stage { border-right: none !important; border-bottom: 1px solid var(--rule); }
+    .stage:last-child { border-bottom: none; }
+  }
+  .stage {
+    padding: 36px 26px;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    transition: background 0.25s ease;
+  }
+  .stage:last-child { border-right: none; }
+  .stage:hover { background: var(--mint-50); }
+  .stage-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--teal-700);
+    letter-spacing: 0.1em;
+  }
+  .stage-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--teal-700);
+  }
+  .stage h3 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .stage p {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .loop-footnote {
+    margin-top: 36px;
+    font-size: 14px;
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+  .loop-footnote::before {
+    content: "↓ ";
+    color: var(--teal-700);
+    font-style: normal;
+  }
+
+  /* ---------- PROOF / METRICS ---------- */
+  .proof {
+    background: var(--teal-900);
+    color: var(--cream);
+    border-radius: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .proof::before {
+    content: "";
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, var(--teal-700) 0%, transparent 70%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .proof .container { position: relative; z-index: 1; }
+  .proof .section-tag { color: var(--teal-300); }
+  .proof .section-title { color: var(--cream); }
+  .proof .section-title em { color: var(--teal-300); }
+  .proof .section-lead { color: rgba(238, 250, 246, 0.75); }
+
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-top: 40px;
+  }
+  @media (max-width: 860px) {
+    .proof-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .proof-grid { grid-template-columns: 1fr; }
+  }
+  .proof-item {
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 20px;
+  }
+  .proof-num {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--teal-300);
+    margin-bottom: 12px;
+  }
+  .proof-num em { font-style: italic; }
+  .proof-label {
+    font-size: 14px;
+    color: rgba(238, 250, 246, 0.85);
+    line-height: 1.45;
+  }
+
+  /* ---------- INTEGRATIONS ---------- */
+  .integrations {
+    text-align: center;
+    padding: 80px 0;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .integrations p {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-bottom: 28px;
+  }
+  .integrations-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 60px;
+    flex-wrap: wrap;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .integrations-row span {
+    transition: color 0.2s ease;
+    cursor: default;
+  }
+  .integrations-row span:hover { color: var(--teal-700); }
+
+  /* ---------- FINAL CTA ---------- */
+  .final-cta {
+    padding: 120px 0;
+    text-align: center;
+    background: var(--cream);
+  }
+  .final-cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .final-cta-title em {
+    font-style: italic;
+    color: var(--teal-700);
+    font-weight: 400;
+  }
+  .final-cta-sub {
+    color: var(--ink-muted);
+    font-size: 18px;
+    margin-bottom: 36px;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 40px 0 30px;
+    background: var(--cream);
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 32, 31, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .modal-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal {
+    background: var(--cream);
+    border-radius: var(--radius-lg);
+    padding: 44px 40px 36px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    transform: translateY(20px) scale(0.98);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 30px 80px rgba(7, 32, 31, 0.25);
+  }
+  .modal-overlay.is-open .modal { transform: translateY(0) scale(1); }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--ink-muted);
+    transition: background 0.15s ease, color 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover {
+    background: var(--mint-50);
+    color: var(--teal-800);
+  }
+
+  .modal-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal-700);
+    margin-bottom: 12px;
+  }
+  .modal h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+  .modal h2 em {
+    font-style: italic;
+    color: var(--teal-700);
+    font-weight: 400;
+  }
+  .modal-sub {
+    color: var(--ink-muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .form-row.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 0;
+  }
+  .form-row.split > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 480px) {
+    .form-row.split { grid-template-columns: 1fr; }
+  }
+  label {
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  label .req { color: var(--warm); margin-left: 2px; }
+  input, select, textarea {
+    font-family: var(--font-body);
+    font-size: 15px;
+    padding: 11px 14px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--cream);
+    color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--teal-600);
+    box-shadow: 0 0 0 3px rgba(20, 163, 163, 0.15);
+  }
+  textarea {
+    min-height: 80px;
+    resize: vertical;
+    font-family: var(--font-body);
+  }
+
+  .form-submit {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px;
+    font-size: 15px;
+  }
+  .form-fineprint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+    margin-top: 14px;
+  }
+
+  /* Modal success state */
+  .modal-success {
+    text-align: center;
+    padding: 30px 10px 10px;
+    display: none;
+  }
+  .modal-success.is-visible { display: block; }
+  .modal-form.is-hidden { display: none; }
+  .success-mark {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: var(--mint-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--teal-700);
+    animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes scaleIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-success h3 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+  .modal-success p {
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+  }
+
+  /* No-scroll body when modal open */
+  body.no-scroll { overflow: hidden; }
+</style>
+</head>
+<body>
+
+<!-- ============== HEADER ============== -->
+<header>
+  <nav class="nav">
+    <a href="#top" class="logo" aria-label="Revloop home">
+      <svg class="logo-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M16 4C9.373 4 4 9.373 4 16s5.373 12 12 12c4.418 0 8.279-2.388 10.355-5.945" stroke="#0a4f4f" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M22 16l4 6 4-6" stroke="#14a3a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="3" fill="#14a3a3"/>
+      </svg>
+      Revloop
+    </a>
+    <div class="nav-links">
+      <a href="#problem">The problem</a>
+      <a href="#how">How it works</a>
+      <a href="#" class="btn btn-primary btn-demo" data-open-modal aria-label="Request a demo">
+        Request demo
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ============== HERO ============== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="pre-head">
+          <span class="dot"></span>
+          AI-native referral operations · Built for OBLs
+        </div>
+        <h1>Convert referrals into <em>paid procedures.</em></h1>
+        <p class="hero-sub">
+          Revloop is the back office for office-based labs. Our agents handle every patient end-to-end — from fax intake and outbound calls through credentialing, scheduling, and closed-loop reporting. You pay for the outcome, not software.
+        </p>
+        <div class="hero-ctas">
+          <a href="#" class="btn btn-primary btn-demo" data-open-modal>
+            Request demo
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#how" class="btn btn-secondary">See how it works</a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <span class="hero-meta-label">Per procedure</span>
+            <span class="hero-meta-val">$4K–$10K</span>
+          </div>
+          <div class="hero-meta-item">
+            <span class="hero-meta-label">Revenue at risk</span>
+            <span class="hero-meta-val">50%+</span>
+          </div>
+          <div class="hero-meta-item">
+            <span class="hero-meta-label">Replaces</span>
+            <span class="hero-meta-val">$100K–$150K consulting</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== PROBLEM ============== -->
+  <section class="problem" id="problem">
+    <div class="container">
+      <div class="section-tag">The problem</div>
+      <h2 class="section-title">OBLs lose revenue <em>before</em> the procedure happens.</h2>
+      <p class="section-lead">
+        Each lost referral is a $4K–$10K procedure that never happened. The economics of office-based labs depend on referral conversion — and the back office handling those referrals is on faxes and spreadsheets.
+      </p>
+
+      <div class="problem-grid">
+        <article class="problem-card">
+          <span class="problem-num">01 / Leakage</span>
+          <div class="problem-stat">50%+ <em>lost</em></div>
+          <h3>Referrals never make it to the schedule.</h3>
+          <p>Most OBLs never contact referred patients within the critical 48-hour window. Patients get lost between fax intake and the schedule.</p>
+        </article>
+
+        <article class="problem-card">
+          <span class="problem-num">02 / Coordination</span>
+          <div class="problem-stat">$350K <em>case</em></div>
+          <h3>Back-end systems don't sync.</h3>
+          <p>One owner lost $350K on a single case because credentialing wasn't verified. Billing, scheduling, and credentialing teams use different systems and rarely talk.</p>
+        </article>
+
+        <article class="problem-card">
+          <span class="problem-num">03 / Bottleneck</span>
+          <div class="problem-stat">400+ <em>calls/mo</em></div>
+          <h3>Consultants can't do the upstream work.</h3>
+          <p>OBL owners pay $100K–$150K per year for firms set up for billing and staffing — not patient capture. They can't make 400+ calls per OBL per month.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== HOW IT WORKS ============== -->
+  <section id="how">
+    <div class="container">
+      <div class="section-tag">How it works</div>
+      <h2 class="section-title">The full <em>referral lifecycle,</em> closed.</h2>
+      <p class="section-lead">
+        We integrate directly with the EHRs OBLs already use. Every step is run by an agent — at near-zero marginal cost per patient.
+      </p>
+
+      <div class="loop-stages">
+        <div class="stage">
+          <span class="stage-num">STAGE 01</span>
+          <svg class="stage-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <h3>Intake</h3>
+          <p>Fax & PDF extraction agent reads referrals as they arrive — structured, indexed, prioritized within minutes.</p>
+        </div>
+
+        <div class="stage">
+          <span class="stage-num">STAGE 02</span>
+          <svg class="stage-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 4h11l3 3v13H5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Credentialing</h3>
+          <p>Verification runs in parallel — payer eligibility, prior auth status, and provider credentials checked before scheduling.</p>
+        </div>
+
+        <div class="stage">
+          <span class="stage-num">STAGE 03</span>
+          <svg class="stage-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 6a3 3 0 013-3h12a3 3 0 013 3v3H3V6z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M3 9v9a3 3 0 003 3h12a3 3 0 003-3V9" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 13h2M8 16h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <h3>Scheduling</h3>
+          <p>Outbound voice agent contacts the patient within the 48-hour window, books directly into the EHR, and confirms.</p>
+        </div>
+
+        <div class="stage">
+          <span class="stage-num">STAGE 04</span>
+          <svg class="stage-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 17l5-5 4 4 8-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 8h6v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Reporting</h3>
+          <p>Closed-loop report sent to referring physician. Owners see referral-to-procedure conversion in real time.</p>
+        </div>
+      </div>
+
+      <p class="loop-footnote">
+        Traditional services scale with people. Revloop scales with agents — at near-zero marginal cost per patient.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============== INTEGRATIONS ============== -->
+  <section class="integrations">
+    <div class="container">
+      <p>Integrates with the EHRs OBLs already use</p>
+      <div class="integrations-row">
+        <span>eClinicalWorks</span>
+        <span>AdvancedMD</span>
+        <span>Athenahealth</span>
+        <span>Practice Fusion</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== FINAL CTA ============== -->
+  <section class="final-cta">
+    <div class="container">
+      <h2 class="final-cta-title">Recover the revenue <em>you're already losing.</em></h2>
+      <p class="final-cta-sub">
+        We're onboarding a small set of design partners. If you run an OBL or a portfolio of them, we'd like to talk.
+      </p>
+      <a href="#" class="btn btn-primary btn-demo" data-open-modal>
+        Request demo
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-left">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M16 4C9.373 4 4 9.373 4 16s5.373 12 12 12c4.418 0 8.279-2.388 10.355-5.945" stroke="#0a4f4f" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M22 16l4 6 4-6" stroke="#14a3a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="3" fill="#14a3a3"/>
+      </svg>
+      <span>Revloop · Built by Saisri & Madhuhaas in Palo Alto</span>
+    </div>
+    <div>© 2026 Revloop, Inc.</div>
+  </div>
+</footer>
+
+<!-- ============== MODAL ============== -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal">
+    <button class="modal-close" data-close-modal aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <!-- FORM STATE -->
+    <form class="modal-form" id="demoForm" novalidate>
+      <div class="modal-tag">Request a demo</div>
+      <h2 id="modalTitle">Let's see if we can <em>recover your referrals.</em></h2>
+      <p class="modal-sub">A 20-minute call. We'll walk through your current referral flow and show you what conversion could look like.</p>
+
+      <div class="form-row split">
+        <div>
+          <label for="name">Full name<span class="req">*</span></label>
+          <input id="name" name="name" type="text" autocomplete="name" required />
+        </div>
+        <div>
+          <label for="email">Work email<span class="req">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="org">Clinic or organization<span class="req">*</span></label>
+        <input id="org" name="org" type="text" autocomplete="organization" required />
+      </div>
+
+      <div class="form-row split">
+        <div>
+          <label for="role">Your role</label>
+          <select id="role" name="role">
+            <option value="">Select…</option>
+            <option>Owner / Founder</option>
+            <option>Practice Administrator</option>
+            <option>Director of Operations</option>
+            <option>Physician</option>
+            <option>Investor / PE</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="locations"># of OBL locations</label>
+          <select id="locations" name="locations">
+            <option value="">Select…</option>
+            <option>1</option>
+            <option>2–5</option>
+            <option>6–15</option>
+            <option>16+</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="message">What's your biggest referral bottleneck? <span style="color:var(--ink-muted); font-weight:400;">(optional)</span></label>
+        <textarea id="message" name="message" placeholder="e.g. fax intake, outbound calling, credentialing delays…"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary form-submit">Request demo</button>
+      <p class="form-fineprint">We'll be in touch within one business day.</p>
+    </form>
+
+    <!-- SUCCESS STATE -->
+    <div class="modal-success" id="modalSuccess">
+      <div class="success-mark">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12l4 4 10-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>You're on the list.</h3>
+      <p>Thanks — we'll be in touch within one business day to set up your demo.</p>
+      <button class="btn btn-secondary" data-close-modal>Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Modal handling
+  const overlay = document.getElementById('modalOverlay');
+  const form = document.getElementById('demoForm');
+  const success = document.getElementById('modalSuccess');
+
+  function openModal() {
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    // Reset to form state on open
+    form.classList.remove('is-hidden');
+    success.classList.remove('is-visible');
+    form.reset();
+    setTimeout(() => document.getElementById('name')?.focus(), 280);
+  }
+  function closeModal() {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  document.querySelectorAll('[data-open-modal]').forEach(el => {
+    el.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
+  });
+  document.querySelectorAll('[data-close-modal]').forEach(el => {
+    el.addEventListener('click', closeModal);
+  });
+  // Click on overlay (but not modal itself) closes
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+  // Escape key closes
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeModal();
+  });
+
+  // Form submission (simulated — wire up to your backend / Formspree / etc.)
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    // Basic validation
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    // TODO: replace with real endpoint
+    // const data = Object.fromEntries(new FormData(form).entries());
+    // fetch('/api/leads', { method: 'POST', body: JSON.stringify(data), headers: {'Content-Type':'application/json'} })
+    form.classList.add('is-hidden');
+    success.classList.add('is-visible');
+  });
+</script>
+
+</body>
+</html>
